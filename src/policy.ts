@@ -7,7 +7,8 @@
 //   3. Anything else that changes something needs --write. Publishing a campaign needs --publish instead.
 //   4. Money: only campaigns.fund, only with --fund and --spend-cap, and never past the cap in total. Every other
 //      money-moving operation is always refused, as is funding for a creator.
-//   5. Destructive operations and creating or revoking API tokens are always refused.
+//   5. Destructive operations and creating or revoking API tokens are always refused, as is whatever the agent's
+//      own `refuse` list names.
 import { OPERATION_SPECS, type OperationSpec } from "@clickambassador/sdk/spec";
 
 export const SERVER = "clickambassador";
@@ -22,6 +23,8 @@ export interface Flags {
   /** Business: allow campaigns.fund, up to spendCapCents in total for this run. */
   fund?: boolean;
   spendCapCents?: number;
+  /** Operation ids this agent refuses whatever the other flags say. */
+  refuse?: string[];
 }
 
 export type Decision = { allow: true } | { allow: false; reason: string };
@@ -40,6 +43,7 @@ const canFund = (op: OperationSpec, flags: Flags) =>
 /** Whether no input at all could make this operation allowed: such tools are hidden from the model. */
 function never(op: OperationSpec, flags: Flags): string | undefined {
   if (!forAudience(op, flags)) return `${op.id} is not a ${flags.audience} operation`;
+  if (flags.refuse?.includes(op.id)) return `${op.id} is something this agent leaves to you`;
   if (op.moneyMovement && !canFund(op, flags))
     return op.id === "campaigns.fund" && flags.audience === "business"
       ? "funding is off: it needs --fund and --spend-cap <cents>"
