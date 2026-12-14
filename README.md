@@ -161,8 +161,9 @@ auth. Your first run is the real end-to-end check; start without `--write`.
 - **Idempotency.** Every mutating call carries an `Idempotency-Key` (the SDKs, the CLI and the MCP server generate one
   unless you pass yours). The first answer is replayed for 24 hours; the same key with a different request is a 409.
   Only reads and calls with a key are retried automatically.
-- **Dry run.** Seven operations take `dry_run`: `campaigns.publish`, `campaigns.fund`, `orders.place`,
-  `creator.campaigns.join`, `creator.invitations.accept`, `creator.publications.submit`, `creator.payouts.request`.
+- **Dry run.** Most business operations that change something take `dry_run` (`campaigns.create`, `campaigns.update`,
+  `campaigns.publish`, `campaigns.fund`, `orders.place`, ...), and four creator ones: `creator.campaigns.join`,
+  `creator.invitations.accept`, `creator.publications.submit`, `creator.payouts.request`.
   A dry run validates and answers as the real call would (HTTP 200, `X-Dry-Run: true`) and changes nothing.
 - **Money safety.** Money is integer cents next to a currency, never a float. Operations that move money also need the
   `money:write` scope, which no token has unless you ask for it, and count against the token's optional daily spending
